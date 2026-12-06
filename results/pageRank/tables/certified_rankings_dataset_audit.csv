@@ -1,0 +1,2 @@
+graph,n,raw_edge_records,cleaned_edges,removed_self_loops,removed_duplicates,dangling_nodes,zero_indegree_nodes,largest_indegree,largest_outdegree,number_of_departments,labeled_nodes,column_stochasticity_error,edge_sha256,labels_sha256,source_url
+email_eu_core,1005,25571,24929,642,0,181,40,211,333,42,1005,5.773159728050814e-15,4b47acdb80197b085fe63c819c357ae488131ee904ed93d1b219a68b0f9e245f,e5abe5b4581a480032a63adcf2576c161785f45692642c6ebb0b1276f0f33669,https://snap.stanford.edu/data/email-Eu-core.html

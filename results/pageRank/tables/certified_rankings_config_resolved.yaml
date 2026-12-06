@@ -1,0 +1,109 @@
+experiment:
+  name: certified_rankings
+  master_seed: 20261205
+  replicate_ids:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  output_dir: results/pageRank
+  log_level: INFO
+graphs:
+- name: toy_dangling
+  type: toy_dangling
+  enabled: true
+- name: cycle
+  type: cycle
+  n: 12
+  enabled: true
+- name: rank_sink
+  type: sink
+  n: 50
+  sink_size: 10
+  main_p: 0.09
+  sink_p: 0.2
+  bridge_p: 0.15
+  enabled: true
+- name: two_communities
+  type: communities
+  n: 80
+  p_in: 0.13
+  p_out: 0.01
+  enabled: true
+- name: directed_random
+  type: random
+  n: 130
+  p: 0.04
+  enabled: true
+- name: email_eu_core
+  type: edgelist
+  path: data/pageRank/email-Eu-core.txt.gz
+  labels_path: data/pageRank/email-Eu-core-department-labels.txt.gz
+  source_url: https://snap.stanford.edu/data/email-Eu-core.html
+  download_url: https://snap.stanford.edu/data/email-Eu-core.txt.gz
+  labels_url: https://snap.stanford.edu/data/email-Eu-core-department-labels.txt.gz
+  download_if_missing: true
+  download_timeout_seconds: 45
+  expected_n: 1005
+  expected_raw_edges: 25571
+  expected_labeled_nodes: 1005
+  expected_departments: 42
+  enabled: true
+model:
+  dangling_distribution: uniform
+  personalization:
+    type: uniform
+    node: 0
+    eta: 0.95
+pagerank:
+  alphas:
+  - 0.5
+  - 0.85
+  - 0.95
+  - 0.99
+  tol_l1: 1.0e-10
+  max_iter: 1000
+  start_vector: random
+  renormalize_each_iteration: false
+certification:
+  top_k: 2
+  pair_threshold: l1_pair
+  report_tolerances:
+  - 0.0001
+  - 1.0e-06
+  - 1.0e-08
+  - 1.0e-10
+  validation_slack: 1.0e-12
+reference:
+  dense_max_n: 60
+  gmres:
+    atol: 1.0e-13
+    comparison_eps1: 1.0e-08
+    restart: 30
+    maxiter: 300
+  arnoldi:
+    enabled: true
+    tol: 1.0e-10
+    maxiter: 5000
+    max_n: 1200
+    eigenvalue_tol: 1.0e-06
+perturbation:
+  enabled: true
+  alpha: 0.85
+  fractions:
+  - 0.05
+  - 0.2
+  repeats: 2
+scaling:
+  enabled: true
+  alpha: 0.85
+  sizes:
+  - 100
+  - 400
+  - 1600
+  mean_outdegree: 6
+  repeats: 2
+plots:
+  enabled: true
+  dpi: 140

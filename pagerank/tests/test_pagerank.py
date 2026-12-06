@@ -302,10 +302,10 @@ def test_rank_metrics_and_observed_stability():
 
 
 def test_invalid_config_and_runner_smoke_in_tmp_root(tmp_path):
-    config = Config.from_yaml(ROOT / "pagerank/configs/config.yaml").to_dict()
+    config = Config.from_yaml(ROOT / "pageRank/configs/config.yaml").to_dict()
     config["graphs"] = [{"name": "toy", "type": "toy_dangling"}]
-    config["pagerank"]["alphas"] = [.85]
-    config["pagerank"]["max_iter"] = 180
+    config["pageRank"]["alphas"] = [.85]
+    config["pageRank"]["max_iter"] = 180
     config["reference"]["arnoldi"]["enabled"] = False
     config["perturbation"]["enabled"] = False
     config["plots"]["enabled"] = False
@@ -317,10 +317,10 @@ def test_invalid_config_and_runner_smoke_in_tmp_root(tmp_path):
     assert (tmp_path / "results/tables/test_integration_summary.csv").exists()
     assert (tmp_path / "results/tables/test_integration_config_resolved.yaml").exists()
     assert len(list((tmp_path / "results/tables/histories").glob("test_integration_*.csv"))) == 1
-    config["pagerank"]["alphas"] = [1.01]
+    config["pageRank"]["alphas"] = [1.01]
     with pytest.raises(ConfigError, match="alphas"):
         validate_pagerank_config(Config(config))
-    config["pagerank"]["alphas"] = [.85]
+    config["pageRank"]["alphas"] = [.85]
     config["graphs"][0]["type"] = "unknown"
     with pytest.raises(ConfigError, match="graph type"):
         validate_pagerank_config(Config(config))
@@ -340,10 +340,10 @@ def test_gmres_and_power_share_certified_forward_error_target():
 
 
 def test_controlled_scaling_outputs(tmp_path):
-    cfg = Config.from_yaml(ROOT / "pagerank/configs/config.yaml").to_dict()
+    cfg = Config.from_yaml(ROOT / "pageRank/configs/config.yaml").to_dict()
     cfg["experiment"]["name"] = "test_scaling"
     cfg["graphs"] = [{"name": "toy", "type": "toy_dangling"}]
-    cfg["pagerank"]["alphas"] = [.85]
+    cfg["pageRank"]["alphas"] = [.85]
     cfg["perturbation"]["enabled"] = False
     cfg["reference"]["arnoldi"]["enabled"] = False
     cfg["plots"]["enabled"] = False
@@ -356,10 +356,10 @@ def test_controlled_scaling_outputs(tmp_path):
 
 
 def test_runner_plots_and_perturbations(tmp_path):
-    cfg = Config.from_yaml(ROOT / "pagerank/configs/config.yaml").to_dict()
+    cfg = Config.from_yaml(ROOT / "pageRank/configs/config.yaml").to_dict()
     cfg["experiment"]["name"] = "test_figures"
     cfg["graphs"] = [{"name": "toy", "type": "toy_dangling"}]
-    cfg["pagerank"]["alphas"] = [.85]
+    cfg["pageRank"]["alphas"] = [.85]
     cfg["scaling"]["enabled"] = False
     cfg["perturbation"].update({"enabled": True, "alpha": .85,
                                  "fractions": [.25], "repeats": 1})
@@ -415,7 +415,7 @@ def test_edgelist_autodownload_and_expected_data_check(tmp_path, monkeypatch):
 
 
 def test_invalid_email_download_config():
-    original = Config.from_yaml(ROOT / "pagerank/configs/config.yaml").to_dict()
+    original = Config.from_yaml(ROOT / "pageRank/configs/config.yaml").to_dict()
     spec = next(g for g in original["graphs"] if g["name"] == "email_eu_core")
     assert validate_pagerank_config(Config(original))
     spec["download_timeout_seconds"] = -1
@@ -431,11 +431,11 @@ def test_email_style_fixture_runner_writes_audit_and_topk(tmp_path):
     labels = tmp_path / "data" / "labels.txt.gz"
     with gzip.open(labels, "wt", encoding="utf-8") as handle:
         handle.write("1 0\n2 0\n3 1\n4 1\n")
-    cfg = Config.from_yaml(ROOT / "pagerank/configs/config.yaml").to_dict()
+    cfg = Config.from_yaml(ROOT / "pageRank/configs/config.yaml").to_dict()
     cfg["experiment"]["name"] = "test_email_fixture"
     cfg["graphs"] = [{"name": "small_email_fixture", "type": "edgelist",
                       "path": "data/small-email.txt.gz", "labels_path": "data/labels.txt.gz"}]
-    cfg["pagerank"]["alphas"] = [.85]
+    cfg["pageRank"]["alphas"] = [.85]
     cfg["reference"]["arnoldi"]["enabled"] = False
     cfg["perturbation"]["enabled"] = False
     cfg["scaling"]["enabled"] = False

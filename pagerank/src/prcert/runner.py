@@ -44,11 +44,11 @@ def validate_pagerank_config(config):
         "model.personalization.type": lambda x: x in ("uniform", "focused"),
         "model.personalization.node": lambda x: isinstance(x, int) and not isinstance(x, bool) and x >= 0,
         "model.personalization.eta": lambda x: _probability(x) and x < 1,
-        "pagerank.alphas": lambda x: isinstance(x, list) and bool(x) and all(_probability(a) and 0 < a < 1 for a in x) and len(set(x)) == len(x),
-        "pagerank.tol_l1": _positive_number,
-        "pagerank.max_iter": _positive_int,
-        "pagerank.start_vector": lambda x: x in ("uniform", "personalization", "random"),
-        "pagerank.renormalize_each_iteration": lambda x: isinstance(x, bool),
+        "pageRank.alphas": lambda x: isinstance(x, list) and bool(x) and all(_probability(a) and 0 < a < 1 for a in x) and len(set(x)) == len(x),
+        "pageRank.tol_l1": _positive_number,
+        "pageRank.max_iter": _positive_int,
+        "pageRank.start_vector": lambda x: x in ("uniform", "personalization", "random"),
+        "pageRank.renormalize_each_iteration": lambda x: isinstance(x, bool),
         "certification.top_k": _positive_int,
         "certification.pair_threshold": lambda x: x in ("l1_pair", "linf"),
         "certification.report_tolerances": lambda x: isinstance(x, list) and bool(x) and all(_positive_number(t) for t in x),
@@ -75,11 +75,11 @@ def validate_pagerank_config(config):
         "plots.enabled": lambda x: isinstance(x, bool),
         "plots.dpi": _positive_int,
     })
-    if config.get("perturbation.enabled") and config.get("perturbation.alpha") not in config.get("pagerank.alphas"):
-        raise ConfigError("perturbation.alpha must also appear in pagerank.alphas")
+    if config.get("perturbation.enabled") and config.get("perturbation.alpha") not in config.get("pageRank.alphas"):
+        raise ConfigError("perturbation.alpha must also appear in pageRank.alphas")
     if config.get("scaling.enabled"):
-        if config.get("scaling.alpha") not in config.get("pagerank.alphas"):
-            raise ConfigError("scaling.alpha must also appear in pagerank.alphas")
+        if config.get("scaling.alpha") not in config.get("pageRank.alphas"):
+            raise ConfigError("scaling.alpha must also appear in pageRank.alphas")
         if config.get("scaling.mean_outdegree") >= min(config.get("scaling.sizes")):
             raise ConfigError("scaling.mean_outdegree must be smaller than the smallest n")
     used_names = set()
@@ -157,7 +157,7 @@ class ExperimentRunner(BaseExperiment):
         super().__init__(config, root)
 
     def _initial(self, n, v, graph_name, alpha):
-        method = self.config.get("pagerank.start_vector")
+        method = self.config.get("pageRank.start_vector")
         if method == "uniform":
             return np.full(n, 1.0 / n)
         if method == "personalization":
@@ -238,9 +238,9 @@ class ExperimentRunner(BaseExperiment):
                 op = GoogleOperator(model, cfg["alpha"], v, u)
                 cert = RankCertifier(cfg["alpha"], self.config.get("certification.top_k"),
                                      self.config.get("certification.pair_threshold"))
-                solver = PowerIterationSolver(op, cert, self.config.get("pagerank.tol_l1"),
-                                              self.config.get("pagerank.max_iter"),
-                                              self.config.get("pagerank.renormalize_each_iteration"))
+                solver = PowerIterationSolver(op, cert, self.config.get("pageRank.tol_l1"),
+                                              self.config.get("pageRank.max_iter"),
+                                              self.config.get("pageRank.renormalize_each_iteration"))
                 x0 = self._initial(n, v, f"scaling_n{n}_repeat{repeat}", cfg["alpha"])
                 result, peak = _peak_bytes(lambda: solver.run(x0))
                 records.append({"n": n, "repeat": repeat, "mean_outdegree_target": cfg["mean_outdegree"],
@@ -271,10 +271,10 @@ class ExperimentRunner(BaseExperiment):
         perturb_rows = []
         audit_rows = []
         ranking_rows = []
-        alphas = self.config.get("pagerank.alphas")
+        alphas = self.config.get("pageRank.alphas")
         ref_cfg = self.config.get("reference")
         k = self.config.get("certification.top_k")
-        tolerance = self.config.get("pagerank.tol_l1")
+        tolerance = self.config.get("pageRank.tol_l1")
         for spec in self.config.get("graphs"):
             if not spec.get("enabled", True):
                 self.logger.info("Disabled graph: %s", spec["name"])
@@ -310,8 +310,8 @@ class ExperimentRunner(BaseExperiment):
                 reference, reference_peak = _peak_bytes(lambda: ReferenceSolver(
                     op, ref_cfg, self.seeds.rng(f"reference:{graph.name}:{alpha}")).ground_truth())
                 solver = PowerIterationSolver(op, cert, tolerance,
-                                              self.config.get("pagerank.max_iter"),
-                                              self.config.get("pagerank.renormalize_each_iteration"))
+                                              self.config.get("pageRank.max_iter"),
+                                              self.config.get("pageRank.renormalize_each_iteration"))
                 x0 = self._initial(n, v, graph.name, alpha)
                 result, solver_peak = _peak_bytes(lambda: solver.run(x0, reference.x))
                 history = result.history

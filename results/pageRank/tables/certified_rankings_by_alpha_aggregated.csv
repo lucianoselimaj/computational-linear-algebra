@@ -1,0 +1,5 @@
+alpha,runs,certificate_successes,residual_successes,median_first_correct,median_first_stably_correct,median_first_certified,earliest_certified,latest_certified,median_first_residual,median_updates,median_seconds,max_final_error_bound,certification_rate,delay_after_observed_correct
+0.5,5,5,5,1.0,1.0,5.0,5,6,19.0,19.0,0.004553699982352555,1.5108888424553447e-10,1.0,4.0
+0.85,5,5,5,3.0,3.0,14.0,14,15,44.0,44.0,0.009287799999583513,6.092420602361297e-10,1.0,11.0
+0.95,5,5,5,3.0,3.0,20.0,20,21,61.0,61.0,0.013257199985673651,1.9156212961122425e-09,1.0,17.0
+0.99,5,5,5,3.0,3.0,30.0,28,31,72.0,72.0,0.014849899976979941,9.827235867942149e-09,1.0,27.0
