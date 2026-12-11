@@ -1,0 +1,7 @@
+graph,n,edges,dangling,type,degenerate_ties,path,raw_edges,removed_self_loops,removed_duplicates,dataset_sha256,source_url,labeled_nodes,department_count,labels_sha256
+toy_dangling,4,4,1,toy_dangling,,,,,,,,,,
+cycle,12,12,0,cycle,True,,,,,,,,,
+rank_sink,50,162,1,sink,,,,,,,,,,
+two_communities,80,481,0,communities,,,,,,,,,,
+directed_random,130,647,0,random,,,,,,,,,,
+email_eu_core,1005,24929,181,edgelist,,data/pageRank/email-Eu-core.txt.gz,25571.0,642.0,0.0,4b47acdb80197b085fe63c819c357ae488131ee904ed93d1b219a68b0f9e245f,https://snap.stanford.edu/data/email-Eu-core.html,1005.0,42.0,e5abe5b4581a480032a63adcf2576c161785f45692642c6ebb0b1276f0f33669

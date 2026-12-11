@@ -1,11 +1,11 @@
 {
-  "python": "3.13.1",
   "numpy": "2.5.5",
   "scipy": "1.18.1",
   "pandas": "3.1.2",
   "matplotlib": "3.11.2",
+  "pyyaml": "6.0.4",
+  "python": "3.13.1",
   "platform": "Windows-11-10.0.26200-SP0",
-  "machine": "AMD64",
   "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
   "logical_cpus": 16
 }

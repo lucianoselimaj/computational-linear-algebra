@@ -3,7 +3,6 @@ experiment:
   master_seed: 20261205
   replicate_ids: [0, 1, 2, 3, 4]
   output_dir: results/pageRank
-  log_level: INFO
 
 graphs:
   - name: toy_dangling
@@ -59,11 +58,9 @@ pagerank:
   tol_l1: 1.0e-10
   max_iter: 1000
   start_vector: random  # uniform | personalization | random
-  renormalize_each_iteration: false
 
 certification:
   top_k: 2
-  pair_threshold: l1_pair  # l1_pair | linf
   report_tolerances: [1.0e-4, 1.0e-6, 1.0e-8, 1.0e-10]
   validation_slack: 1.0e-12
 
