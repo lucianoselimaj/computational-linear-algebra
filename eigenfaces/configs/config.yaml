@@ -1,0 +1,146 @@
+experiment:
+  name: eigenfaces
+  seed: 42
+
+paths:
+  data_dir: data
+  results_dir: results/eigenfaces
+  cache_dir: results/eigenfaces/cache
+  figures_dir: results/eigenfaces/figures
+  tables_dir: results/eigenfaces/tables
+  logs_dir: results/eigenfaces/logs
+
+dataset:
+  # Supported options: "yale", "olivetti", "lfw"
+  name: yale
+  # Used for local Yale dataset; ignored for sklearn datasets
+  local_path: data/yalefaces
+  # Parse metadata from filenames (lighting, glasses, expressions)
+  parse_condition_labels: true
+  # Target [H, W] resolution (Yale native is 243x320; [60, 80] preserves aspect ratio)
+  image_shape: [64, 64]
+  intensity_range: [0.0, 1.0]
+  # "F" = stacked columns (matches course slides), "C" = stacked rows
+  vector_order: "F"
+
+split:
+  # "stratified" = train/val/test split; "yale_benchmark" = photos 1-10 train / 11 test
+  mode: stratified
+  train_size: 0.70
+  val_size: 0.15
+  test_size: 0.15
+  stratify: true
+
+pca_svd:
+  # "exact" = compact SVD, "randomized" = randomized SVD
+  method: exact
+  # "center" = covariance PCA (default), "standard" = correlation PCA, "minmax" = optional
+  scaler: center
+  # Number of leading eigenfaces to plot in M2
+  n_eigenfaces_to_plot: 12
+  # Reduced dimensions m shown in reconstruction grids (clamp to train rank in code)
+  reconstruction_m_values: [1, 5, 10, 20, 50, 80, 100]
+  # 0-based indices to inspect leading vs. middle vs. trailing PCs in M6 (< ~114 for Yale 70% train)
+  pc_ranges_to_inspect:
+    leading: [0, 1, 2, 3, 4, 5]
+    middle: [15, 16, 17, 18, 19, 20]
+    trailing: [80, 85, 90, 95, 100, 105]
+
+variance_and_selection:
+  # Cumulative explained variance ratio thresholds
+  variance_thresholds: [0.80, 0.90, 0.95]
+  # "nonzero_rank" = total_var / rank (useful when d >> N); "n_features" = total_var / d (slide formula)
+  average_variance_mode: nonzero_rank
+  # K-fold PRESS computed on the training set only (clamp m <= fold train rank)
+  press:
+    n_splits: 5
+    m_step: 5
+
+classifiers:
+  # Method 1 (pixel-space 1-NN baseline)
+  pixel_baseline:
+    n_neighbors: 1
+    metric: euclidean
+
+  # Global Eigenfaces k-NN in PCA subspace
+  pca_knn:
+    n_neighbors: 1
+    metric: euclidean
+    m_min: 1
+    # null = use full training rank
+    m_max: null
+    m_step: 1
+    tie_break: smallest_m
+
+  # Method 2 (nearest average / class centroid)
+  nearest_average:
+    enabled: true
+
+  # Method 3 (per-person SVD subspace residual)
+  per_person_svd:
+    enabled: true
+    # false = uncentered per-person matrix (as in slides); true = subject-centered
+    centered: false
+    # null = evaluate all r from 1 up to min training images per subject
+    r_values: null
+
+sensitivity:
+  # Subset of m values for sensitivity plots (validation set only; clamp to train rank)
+  m_values: [5, 10, 20, 30, 50, 70, 90, 110]
+
+  lighting:
+    # Linear horizontal gradient strengths in [-strength, +strength]
+    strengths: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6]
+    # Effective only when dataset == "yale" and parse_condition_labels == true
+    leave_one_lighting_out: true
+
+  occlusion:
+    fill_value: 0.0
+    # Relative boxes [y1_frac, y2_frac, x1_frac, x2_frac] in [0, 1]
+    regions:
+      eyes: [0.30, 0.52, 0.18, 0.82]
+      mouth: [0.68, 0.90, 0.25, 0.75]
+      left_half: [0.0, 1.0, 0.0, 0.50]
+
+  sample_count:
+    # Training photos per subject across repeated stratified splits (max <= 10 for Yale)
+    train_samples_per_class: [1, 2, 3, 4, 5, 6, 7, 8]
+    n_repeats: 10
+
+final_analysis:
+  criteria_to_report:
+    - val_best
+    - evr_80
+    - evr_90
+    - evr_95
+    - average_variance
+    - press
+  # Ablation dropping the first leading PCs (often dominated by lighting)
+  skip_leading_pcs: [0, 1, 2, 3, 4]
+  max_misclassified_to_plot: 12
+  # 0-based PC pairs for score scatter plots
+  score_graph_pairs:
+    - [0, 1]
+    - [1, 2]
+    - [9, 10]
+  # Pearson correlation proxies to interpret leading PCs
+  pc_diagnostics:
+    max_pcs: 50
+    physical_proxies:
+      - mean_intensity
+      - horizontal_gradient
+      - vertical_gradient
+      - border_intensity
+
+extensions:
+  randomized_svd:
+    enabled: true
+    n_components_grid: [10, 20, 50, 80, 100]
+    n_oversamples: 10
+    n_iter: 5
+
+  whitening:
+    enabled: true
+    # Lower bound on eigenvalues to avoid amplifying tail noise
+    eps: 1.0e-6
+    m_grid: [5, 10, 20, 30, 50, 70, 90, 110]

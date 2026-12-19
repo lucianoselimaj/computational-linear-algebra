@@ -1,0 +1,13 @@
+accuracy,macro_precision,macro_recall,macro_f1,labels
+0.8,0.8266666666666667,0.8,0.7825396825396825,"['subject01' 'subject02' 'subject03' 'subject04' 'subject05' 'subject06'
+ 'subject07' 'subject08' 'subject09' 'subject10' 'subject11' 'subject12'
+ 'subject13' 'subject14' 'subject15']"
+0.8,0.8266666666666667,0.8,0.7825396825396825,"['subject01' 'subject02' 'subject03' 'subject04' 'subject05' 'subject06'
+ 'subject07' 'subject08' 'subject09' 'subject10' 'subject11' 'subject12'
+ 'subject13' 'subject14' 'subject15']"
+0.72,0.7,0.7,0.6822222222222222,"['subject01' 'subject02' 'subject03' 'subject04' 'subject05' 'subject06'
+ 'subject07' 'subject08' 'subject09' 'subject10' 'subject11' 'subject12'
+ 'subject13' 'subject14' 'subject15']"
+0.84,0.9111111111111111,0.8666666666666667,0.8533333333333333,"['subject01' 'subject02' 'subject03' 'subject04' 'subject05' 'subject06'
+ 'subject07' 'subject08' 'subject09' 'subject10' 'subject11' 'subject12'
+ 'subject13' 'subject14' 'subject15']"
