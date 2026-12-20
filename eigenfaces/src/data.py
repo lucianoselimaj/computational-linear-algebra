@@ -7,7 +7,6 @@ import warnings
 import numpy as np
 from PIL import Image
 from sklearn.model_selection import train_test_split
-from sklearn.datasets import fetch_olivetti_faces, fetch_lfw_people
 
 @dataclass
 class FaceDataset:
@@ -59,88 +58,74 @@ def _condition_from_name(name: str) -> dict[str, str]:
     expression = next((e for e in expressions if e in s), "unknown")
     return {"lighting": lighting, "glasses": glasses, "expression": expression}
 
-def _load_yale(local_path: Path, image_shape, intensity_range) -> FaceDataset:
-    """ Load Yale face images from the local directory, resizing and normalizing them """
-    extensions = {".pgm", ".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff"}
-    paths = sorted(p for p in local_path.rglob("*") if p.is_file() and p.suffix.lower() in extensions)
+def _load_yale(local_path: Path, image_shape, intensity_range, parse_condition_labels=True) -> FaceDataset:
+    """ Load the Yale face dataset from a local directory, resizing and normalizing images """
+    paths = sorted(local_path.rglob("*.pgm"))
     if not paths:
-        raise FileNotFoundError(
-            f"No face images found under {local_path}. Expected Yale PGM/JPG/PNG files."
-        )
+        raise FileNotFoundError(f"No PGM face images found under {local_path}.")
     records = []
     for path in paths:
+        # Extract the subject identifier from the filename.
         match = re.search(r"(subject\d+)", path.name.lower())
         if not match:
             # Fallback: use the first filename token as the subject identifier.
-            subject = re.split(r"[._-]", path.stem)[0]
+            subject = re.split(r"[.\_-]", path.stem)[0]
             if not subject:
                 warnings.warn(f"Skipping file with no subject identifier: {path}")
                 continue
         else:
             subject = match.group(1)
+        # Load, resize and normalize the image.
         try:
             image = _resize_gray(path, image_shape, intensity_range)
         except Exception as exc:
             warnings.warn(f"Skipping unreadable image {path}: {exc}")
             continue
-        records.append((image, subject, str(path), _condition_from_name(path.name)))
-
+        # Extract condition labels in the YAML configuration.
+        if parse_condition_labels:
+            conditions = _condition_from_name(path.name)
+        else:
+            conditions = {
+                "lighting": "unknown",
+                "glasses": "unknown",
+                "expression": "unknown"
+            }
+        # Store image, subject, filename and condition metadata.
+        records.append((image, subject, str(path), conditions))
     if not records:
         raise RuntimeError(f"No readable Yale images found in {local_path}")
-
+    # Build image and label arrays.
     images = np.stack([r[0] for r in records])
     labels = np.asarray([r[1] for r in records])
     filenames = np.asarray([r[2] for r in records])
+    # Build metadata arrays for each condition.
     condition_names = ("lighting", "glasses", "expression")
     conditions = {
-        key: np.asarray([r[3][key] for r in records]) for key in condition_names
+        key: np.asarray([r[3][key] for r in records])
+        for key in condition_names
     }
+    # Return the complete dataset structure.
     return FaceDataset(
-        X=images.reshape(len(images), -1), y=labels, images=images,
-        image_shape=tuple(image_shape), filenames=filenames, conditions=conditions
+        X=images.reshape(len(images), -1),
+        y=labels,
+        images=images,
+        image_shape=tuple(image_shape),
+        filenames=filenames,
+        conditions=conditions
     )
 
 def load_dataset(config: dict) -> FaceDataset:
-    """ Load the configured dataset and preserve image/condition metadata """
+    """Load the local Yale face dataset."""
     ds_cfg = config["dataset"]
     name = str(ds_cfg.get("name", "yale")).lower()
     shape = tuple(ds_cfg.get("image_shape", [64, 64]))
     intensity_range = tuple(ds_cfg.get("intensity_range", [0.0, 1.0]))
+    # Resolve the dataset path relative to the project root.
+    local_path = Path(ds_cfg.get("local_path", "data/yalefaces"))
+    if not local_path.is_absolute():
+        local_path = Path(__file__).resolve().parents[2] / local_path
 
-    if name == "yale":
-        local_path = Path(ds_cfg.get("local_path", "data/yalefaces"))
-        if not local_path.is_absolute():
-            local_path = Path(__file__).resolve().parents[2] / local_path
-        return _load_yale(local_path, shape, intensity_range)
-
-    if name == "olivetti":
-        bunch = fetch_olivetti_faces()
-        images = np.stack([
-            np.asarray(Image.fromarray((im * 255).astype(np.uint8)).resize(
-                (shape[1], shape[0]), Image.Resampling.LANCZOS
-            ), dtype=np.float32) / 255.0 for im in bunch.images
-        ])
-        return FaceDataset(images.reshape(len(images), -1), bunch.target.astype(str),
-                           images, shape, np.asarray([f"olivetti_{i}" for i in range(len(images))]),
-                           {"lighting": np.full(len(images), "unknown"),
-                            "glasses": np.full(len(images), "unknown"),
-                            "expression": np.full(len(images), "unknown")})
-
-    if name == "lfw":
-        bunch = fetch_lfw_people(color=False, resize=0.5, min_faces_per_person=5)
-        images = np.stack([
-            np.asarray(Image.fromarray(im).resize((shape[1], shape[0]), Image.Resampling.LANCZOS),
-                       dtype=np.float32) for im in bunch.images
-        ])
-        images -= images.min()
-        if images.max() > 0:
-            images /= images.max()
-        return FaceDataset(images.reshape(len(images), -1), bunch.target.astype(str),
-                           images, shape, np.asarray([f"lfw_{i}" for i in range(len(images))]),
-                           {"lighting": np.full(len(images), "unknown"),
-                            "glasses": np.full(len(images), "unknown"),
-                            "expression": np.full(len(images), "unknown")})
-    raise ValueError(f"Unsupported dataset: {name}")
+    return _load_yale(local_path, shape, intensity_range, parse_condition_labels=ds_cfg.get("parse_condition_labels", True))
 
 def split_dataset(dataset: FaceDataset, config: dict, seed: int | None = None) -> DatasetSplit:
     """ Create train/validation/test partitions. Split before fitting any transform to avoid leakage """

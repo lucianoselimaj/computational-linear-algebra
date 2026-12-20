@@ -5,8 +5,10 @@
     "evr_80": 10,
     "evr_90": 22,
     "evr_95": 37,
-    "average_variance": 14,
-    "rank": 110
+    "average_variance": 90,
+    "average_variance_threshold": 0.06400920183386838,
+    "rank": 110,
+    "n_features": 4096
   },
   "test_metrics": [
     {

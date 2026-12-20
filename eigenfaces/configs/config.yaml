@@ -11,9 +11,7 @@ paths:
   logs_dir: results/eigenfaces/logs
 
 dataset:
-  # Supported options: "yale", "olivetti", "lfw"
   name: yale
-  # Used for local Yale dataset; ignored for sklearn datasets
   local_path: data/yalefaces
   # Parse metadata from filenames (lighting, glasses, expressions)
   parse_condition_labels: true
@@ -49,8 +47,6 @@ pca_svd:
 variance_and_selection:
   # Cumulative explained variance ratio thresholds
   variance_thresholds: [0.80, 0.90, 0.95]
-  # "nonzero_rank" = total_var / rank (useful when d >> N); "n_features" = total_var / d (slide formula)
-  average_variance_mode: nonzero_rank
   # K-fold PRESS computed on the training set only (clamp m <= fold train rank)
   press:
     n_splits: 5

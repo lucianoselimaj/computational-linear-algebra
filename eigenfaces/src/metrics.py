@@ -19,16 +19,26 @@ def explained_variance_table(pca: EigenfacesPCA) -> pd.DataFrame:
         "cumulative_explained_variance": np.cumsum(ratios),
     })
 
-def variance_dimension_summary(pca: EigenfacesPCA, thresholds=(0.80, 0.90, 0.95),
-                               average_mode="nonzero_rank") -> dict:
-    """ Return a summary of the number of components needed to reach specified variance thresholds """
-    summary = {f"evr_{int(t*100)}": pca.components_for_variance(t) for t in thresholds}
-    total = float(np.sum(pca.explained_variance_))
-    denominator = pca.rank_ if average_mode == "nonzero_rank" else pca.components_.shape[0]
-    average_variance = total / max(denominator, 1)
-    summary["average_variance"] = int(np.sum(pca.explained_variance_ >= average_variance))
+
+def variance_dimension_summary(pca: EigenfacesPCA, thresholds=(0.80, 0.90, 0.95)) -> dict:
+    """ Return a summary of PCA variance explained and dimensions required to reach thresholds """
+    # Dimensions required to reach the specified variance thresholds.
+    summary = {
+        f"evr_{int(t * 100)}": pca.components_for_variance(t)
+        for t in thresholds
+    }
+    eigenvalues = np.asarray(pca.explained_variance_)
+    total_variance = float(np.sum(eigenvalues))
+    n_features = pca.components_.shape[0]
+    average_variance = total_variance / n_features
+    summary["average_variance"] = int(
+        np.sum(eigenvalues >= average_variance)
+    )
+    summary["average_variance_threshold"] = float(average_variance)
     summary["rank"] = int(pca.rank_)
+    summary["n_features"] = int(n_features)
     return summary
+
 
 def reconstruction_metrics(X, X_reconstructed) -> dict:
     """ Compute reconstruction error metrics between original and reconstructed data """
@@ -51,22 +61,57 @@ def reconstruction_curve(pca: EigenfacesPCA, X, dimensions) -> pd.DataFrame:
         rows.append({"m": m, **reconstruction_metrics(X, rec)})
     return pd.DataFrame(rows)
 
-def press_curve(X, dimensions, n_splits=5, seed=42, method="exact") -> pd.DataFrame:
-    """ Compute the K-fold PRESS (Prediction Residual Error Sum of Squares) for a range of PCA dimensions """
+def press_curve(X, dimensions, n_splits=5, seed=None, method=None):
+    """Compute PRESS for a range of PCA dimensions using K-fold cross-validation."""
     X = np.asarray(X)
-    kf = KFold(n_splits=min(n_splits, len(X)), shuffle=True, random_state=seed)
-    totals = {int(m): 0.0 for m in dimensions if int(m) > 0}
-    counts = {int(m): 0 for m in dimensions if int(m) > 0}
-    for train_idx, held_idx in kf.split(X):
-        fold_model = EigenfacesPCA(method=method, random_state=seed).fit(X[train_idx])
-        for m in list(totals):
-            if m <= fold_model.rank_:
-                rec = fold_model.reconstruct(X[held_idx], m)
-                totals[m] += float(np.sum((X[held_idx] - rec) ** 2))
-                counts[m] += X[held_idx].shape[0]
+    if X.ndim != 2:
+        raise ValueError("X must be a two-dimensional array.")
+    if len(X) < 2:
+        raise ValueError("At least two samples are required.")
+    if seed is None:
+        raise ValueError("A random seed must be provided.")
+    if method is None:
+        raise ValueError("A PCA method must be provided.")
+    n_splits = min(int(n_splits), len(X))
+    if n_splits < 2:
+        raise ValueError("n_splits must be at least 2.")
+    dimensions = sorted({int(m) for m in dimensions if int(m) > 0})
+    if not dimensions:
+        raise ValueError("No valid PCA dimensions were provided.")
+
+    kf = KFold(n_splits=n_splits, shuffle=True, random_state=seed)
+    folds = list(kf.split(X))
+
+    fold_models = []
+    for train_idx, held_idx in folds:
+        model = EigenfacesPCA(method=method, random_state=seed).fit(X[train_idx])
+        fold_models.append((held_idx, model))
+
+    common_rank = min(model.rank_ for _, model in fold_models)
+    valid_dimensions = [m for m in dimensions if m <= common_rank]
+    if not valid_dimensions:
+        raise ValueError(
+            f"No requested dimensions are available in every fold. "
+            f"Minimum fold rank: {common_rank}."
+        )
+    totals = {m: 0.0 for m in valid_dimensions}
+    total_samples = 0
+
+    for held_idx, model in fold_models:
+        X_held = X[held_idx]
+        total_samples += len(held_idx)
+        for m in valid_dimensions:
+            X_reconstructed = model.reconstruct(X_held, m)
+            residual = X_held - X_reconstructed
+            totals[m] += float(np.sum(residual ** 2))
+
     return pd.DataFrame([
-        {"m": m, "press": totals[m], "press_per_sample": totals[m] / counts[m] if counts[m] else np.nan}
-        for m in sorted(totals)
+        {
+            "m": m,
+            "press": totals[m],
+            "press_per_sample": totals[m] / total_samples
+        }
+        for m in valid_dimensions
     ])
 
 def classification_metrics(y_true, y_pred, labels=None) -> dict:
