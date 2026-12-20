@@ -1,0 +1,6 @@
+test_index,true_identity,predicted_identity,nearest_true_train_index,nearest_predicted_train_index,distance_true_identity,distance_predicted_identity
+1,subject13,subject07,105,115,17.378100914587023,8.983233787585156
+9,subject04,subject01,109,101,27.29055137063587,5.723487296132403
+18,subject09,subject07,6,118,9.58855089910798,9.048929903872525
+20,subject14,subject15,63,58,16.428909544978026,14.775108946419614
+21,subject15,subject07,55,111,24.263062815221147,7.117071735182431
