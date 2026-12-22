@@ -1,0 +1,187 @@
+experiment:
+  name: eigenfaces
+  seed: 42
+paths:
+  data_dir: data
+  results_dir: results/eigenfaces
+  cache_dir: results/eigenfaces/cache
+  figures_dir: results/eigenfaces/figures
+  tables_dir: results/eigenfaces/tables
+  logs_dir: results/eigenfaces/logs
+dataset:
+  name: yale
+  local_path: data/yalefaces
+  parse_condition_labels: true
+  image_shape:
+  - 64
+  - 64
+  intensity_range:
+  - 0.0
+  - 1.0
+  vector_order: F
+split:
+  mode: stratified
+  train_size: 0.7
+  val_size: 0.15
+  test_size: 0.15
+  stratify: true
+pca_svd:
+  method: exact
+  scaler: center
+  n_eigenfaces_to_plot: 12
+  reconstruction_m_values:
+  - 1
+  - 5
+  - 10
+  - 20
+  - 50
+  - 80
+  - 100
+  pc_ranges_to_inspect:
+    leading:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    middle:
+    - 15
+    - 16
+    - 17
+    - 18
+    - 19
+    - 20
+    trailing:
+    - 80
+    - 85
+    - 90
+    - 95
+    - 100
+    - 105
+variance_and_selection:
+  variance_thresholds:
+  - 0.8
+  - 0.9
+  - 0.95
+  press:
+    n_splits: 5
+    m_step: 5
+classifiers:
+  pixel_baseline:
+    n_neighbors: 1
+    metric: euclidean
+  pca_knn:
+    n_neighbors: 1
+    metric: euclidean
+    m_min: 1
+    m_max: null
+    m_step: 1
+    tie_break: smallest_m
+  nearest_average:
+    enabled: true
+  per_person_svd:
+    enabled: true
+    centered: false
+    r_values: null
+sensitivity:
+  m_values:
+  - 5
+  - 10
+  - 20
+  - 30
+  - 50
+  - 70
+  - 90
+  - 110
+  lighting:
+    strengths:
+    - 0.0
+    - 0.1
+    - 0.2
+    - 0.3
+    - 0.4
+    - 0.5
+    - 0.6
+    leave_one_lighting_out: true
+  occlusion:
+    fill_value: 0.0
+    regions:
+      eyes:
+      - 0.3
+      - 0.52
+      - 0.18
+      - 0.82
+      mouth:
+      - 0.68
+      - 0.9
+      - 0.25
+      - 0.75
+      left_half:
+      - 0.0
+      - 1.0
+      - 0.0
+      - 0.5
+  sample_count:
+    train_samples_per_class:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    n_repeats: 10
+final_analysis:
+  criteria_to_report:
+  - val_best
+  - evr_80
+  - evr_90
+  - evr_95
+  - average_variance
+  - press
+  skip_leading_pcs:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  max_misclassified_to_plot: 12
+  score_graph_pairs:
+  - - 0
+    - 1
+  - - 1
+    - 2
+  - - 9
+    - 10
+  pc_diagnostics:
+    max_pcs: 50
+    physical_proxies:
+    - mean_intensity
+    - horizontal_gradient
+    - vertical_gradient
+    - border_intensity
+extensions:
+  randomized_svd:
+    enabled: true
+    n_components_grid:
+    - 10
+    - 20
+    - 50
+    - 80
+    - 100
+    n_oversamples: 10
+    n_iter: 5
+  whitening:
+    enabled: true
+    eps: 1.0e-06
+    m_grid:
+    - 5
+    - 10
+    - 20
+    - 30
+    - 50
+    - 70
+    - 90
+    - 110

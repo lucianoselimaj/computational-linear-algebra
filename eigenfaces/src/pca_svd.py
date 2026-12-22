@@ -50,10 +50,11 @@ class EigenfacesPCA:
         self.rank_ = int(np.sum(singular_values > tol))
         self.components_ = U[:, :self.rank_]
         self.singular_values_ = singular_values[:self.rank_]
-        self.explained_variance_ = self.singular_values_ ** 2 / (self.n_samples_ - 1)
-        total_variance = np.sum(self.explained_variance_)
+        self.explained_variance_ = (self.singular_values_ ** 2 / (self.n_samples_ - 1))
+        total_variance = (np.linalg.norm(A_centered, ord="fro") ** 2 / (self.n_samples_ - 1))
         self.explained_variance_ratio_ = (
-            self.explained_variance_ / total_variance if total_variance > 0
+            self.explained_variance_ / total_variance
+            if total_variance > 0
             else np.zeros_like(self.explained_variance_)
         )
         return self
@@ -71,10 +72,19 @@ class EigenfacesPCA:
         return (np.asarray(X) - self.mean_) @ self.components_[:, :m]
 
     def inverse_transform(self, scores: np.ndarray, n_components: int | None = None) -> np.ndarray:
-        """ Reconstruct the original data from PCA scores using the first n_components components """
+        """ Reconstruct the input data from the PCA scores using the first n_components principal components """
         self._check_fitted()
         scores = np.asarray(scores)
-        m = scores.shape[1] if n_components is None else int(n_components)
+        if scores.ndim != 2:
+            raise ValueError("scores must be a 2D array.")
+        if n_components is None:
+            m = scores.shape[1]
+        else:
+            m = int(n_components)
+        if not 1 <= m <= self.rank_:
+            raise ValueError(f"n_components must be between 1 and {self.rank_}.")
+        if scores.shape[1] < m:
+            raise ValueError("scores do not contain enough components.")
         return scores[:, :m] @ self.components_[:, :m].T + self.mean_
 
     def reconstruct(self, X: np.ndarray, n_components: int) -> np.ndarray:
@@ -94,10 +104,37 @@ class EigenfacesPCA:
         return np.cumsum(self.explained_variance_ratio_)
 
     def components_for_variance(self, threshold: float) -> int:
-        """ Return the number of components needed to reach the specified cumulative variance threshold """
+        """Return the number of components needed to reach a variance threshold."""
+
+        self._check_fitted()
+
         if not 0 < threshold <= 1:
             raise ValueError("threshold must be in (0, 1].")
-        return int(np.searchsorted(self.cumulative_variance(), threshold) + 1)
+
+        cumulative = self.cumulative_variance()
+
+        if len(cumulative) == 0 or cumulative[-1] < threshold:
+            raise ValueError(
+                f"The requested variance threshold ({threshold:.1%}) "
+                f"cannot be reached with the available components. "
+                f"Maximum retained variance: {cumulative[-1]:.2%}."
+            )
+
+        return int(np.searchsorted(cumulative, threshold) + 1)
+
+    def components_for_variance(self, threshold: float) -> int:
+        """ Return the number of components needed to reach a variance threshold """
+        self._check_fitted()
+        if not 0 < threshold <= 1:
+            raise ValueError("threshold must be in (0, 1].")
+        cumulative = self.cumulative_variance()
+        if len(cumulative) == 0 or cumulative[-1] < threshold:
+            raise ValueError(
+                f"The requested variance threshold ({threshold:.1%}) "
+                f"cannot be reached with the available components. "
+                f"Maximum retained variance: {cumulative[-1]:.2%}."
+            )
+        return int(np.searchsorted(cumulative, threshold) + 1)
 
     def whiten(self, scores: np.ndarray, n_components: int, eps: float = 1e-6) -> np.ndarray:
         """ Whiten the PCA scores by dividing by the square root of the explained variance """
