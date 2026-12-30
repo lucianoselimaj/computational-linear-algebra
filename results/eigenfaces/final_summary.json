@@ -12,6 +12,7 @@
   },
   "test_metrics": [
     {
+      "classifier": "pixel_1nn",
       "accuracy": 0.8,
       "macro_precision": 0.8266666666666667,
       "macro_recall": 0.8,
@@ -19,6 +20,7 @@
       "labels": "['subject01' 'subject02' 'subject03' 'subject04' 'subject05' 'subject06'\n 'subject07' 'subject08' 'subject09' 'subject10' 'subject11' 'subject12'\n 'subject13' 'subject14' 'subject15']"
     },
     {
+      "classifier": "pca_1nn",
       "accuracy": 0.8,
       "macro_precision": 0.8266666666666667,
       "macro_recall": 0.8,
@@ -26,6 +28,7 @@
       "labels": "['subject01' 'subject02' 'subject03' 'subject04' 'subject05' 'subject06'\n 'subject07' 'subject08' 'subject09' 'subject10' 'subject11' 'subject12'\n 'subject13' 'subject14' 'subject15']"
     },
     {
+      "classifier": "nearest_average",
       "accuracy": 0.72,
       "macro_precision": 0.7,
       "macro_recall": 0.7,
@@ -33,6 +36,7 @@
       "labels": "['subject01' 'subject02' 'subject03' 'subject04' 'subject05' 'subject06'\n 'subject07' 'subject08' 'subject09' 'subject10' 'subject11' 'subject12'\n 'subject13' 'subject14' 'subject15']"
     },
     {
+      "classifier": "per_person_svd",
       "accuracy": 0.84,
       "macro_precision": 0.9111111111111111,
       "macro_recall": 0.8666666666666667,

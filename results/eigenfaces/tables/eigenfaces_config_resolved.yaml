@@ -151,8 +151,6 @@ final_analysis:
   score_graph_pairs:
   - - 0
     - 1
-  - - 1
-    - 2
   - - 9
     - 10
   pc_diagnostics:

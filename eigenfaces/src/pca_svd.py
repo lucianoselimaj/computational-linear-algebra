@@ -104,25 +104,6 @@ class EigenfacesPCA:
         return np.cumsum(self.explained_variance_ratio_)
 
     def components_for_variance(self, threshold: float) -> int:
-        """Return the number of components needed to reach a variance threshold."""
-
-        self._check_fitted()
-
-        if not 0 < threshold <= 1:
-            raise ValueError("threshold must be in (0, 1].")
-
-        cumulative = self.cumulative_variance()
-
-        if len(cumulative) == 0 or cumulative[-1] < threshold:
-            raise ValueError(
-                f"The requested variance threshold ({threshold:.1%}) "
-                f"cannot be reached with the available components. "
-                f"Maximum retained variance: {cumulative[-1]:.2%}."
-            )
-
-        return int(np.searchsorted(cumulative, threshold) + 1)
-
-    def components_for_variance(self, threshold: float) -> int:
         """ Return the number of components needed to reach a variance threshold """
         self._check_fitted()
         if not 0 < threshold <= 1:
