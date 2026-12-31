@@ -1,0 +1,7 @@
+criterion,selected_m,explained_variance,validation_accuracy
+EVR >= 80%,10,80.35%,68.00%
+EVR >= 90%,22,90.40%,68.00%
+EVR >= 95%,37,95.19%,72.00%
+Average Variance,90,99.74%,72.00%
+Minimum PRESS,86,99.63%,76.00%
+Maximum validation accuracy,28,92.88%,76.00%
