@@ -1,0 +1,6 @@
+dataset_index,filename,true_identity,predicted_identity
+138,C:\Users\simon\PycharmProjects\computational-linear-algebra\data\yalefaces\subject13.rightlight.pgm,subject13,subject07
+39,C:\Users\simon\PycharmProjects\computational-linear-algebra\data\yalefaces\subject04.rightlight.pgm,subject04,subject01
+88,C:\Users\simon\PycharmProjects\computational-linear-algebra\data\yalefaces\subject09.centerlight.pgm,subject09,subject07
+149,C:\Users\simon\PycharmProjects\computational-linear-algebra\data\yalefaces\subject14.rightlight.pgm,subject14,subject15
+157,C:\Users\simon\PycharmProjects\computational-linear-algebra\data\yalefaces\subject15.leftlight.pgm,subject15,subject07
